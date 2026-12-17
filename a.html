@@ -1,0 +1,41 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DIANÁDA. Домашняя еда двух сестёр</title>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Onest:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f3ee;--ink:#2a0a14;--carrot:#ff8a1f;--beet:#f0387a;--m:clamp(16px,2.2vw,32px)}
+*{box-sizing:border-box;margin:0}html{overflow:hidden}body{background:var(--bg);color:var(--ink);font:400 17px/1.5 Onest,sans-serif;height:100svh;min-height:640px;overflow:hidden;display:flex;flex-direction:column}
+a{color:inherit;text-decoration:none}a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px var(--m);font-weight:600}
+nav{display:flex;gap:28px}
+.name{position:relative;height:25.5vw;flex:none;isolation:isolate;touch-action:pan-y;cursor:ew-resize;user-select:none}
+.name span{position:absolute;top:0;font:400 26vw/1 "Dela Gothic One",sans-serif;letter-spacing:0;white-space:nowrap;mix-blend-mode:multiply;will-change:transform;left:0;transform-origin:0 0}
+#d{color:var(--carrot)}#n{color:var(--beet)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:32px;padding:1.2vw var(--m) 2vw}
+h1{font:400 clamp(24px,2.7vw,42px)/1.1 "Dela Gothic One",sans-serif;letter-spacing:-.01em}
+.row p{max-width:34ch}
+.btn{background:var(--ink);color:#fff;padding:17px 28px;font-weight:600;white-space:nowrap;transition:background .25s,transform .15s}.btn:hover{background:#c4164f}.btn:active{transform:scale(.97)}
+.strip{flex:1;min-height:0;overflow:hidden}
+.track{display:flex;height:100%;width:max-content}
+.track a{position:relative;height:100%;width:20vw;overflow:hidden;flex:none}
+.track img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.8,.2,1)}.track a:hover img{transform:scale(1.07)}
+.track b{position:absolute;left:0;bottom:0;background:var(--bg);padding:9px 16px 7px;font-weight:600;font-size:16px}
+@media(max-width:760px){nav a:not(:last-child){display:none}.name{height:27vw;margin-top:5vh}.row{flex-direction:column;align-items:flex-start;gap:16px;padding:6vw var(--m) 8vw}h1{font-size:27px}.track a{width:50vw}.track b{font-size:14px;padding:8px 10px 6px;right:0}.btn{width:100%;text-align:center}}
+</style></head><body>
+<header><span>Красногорск</span><nav><a href="tel:+79385108100">+7 938 510-81-00</a><a href="https://t.me/dianada1920">Телеграм</a></nav></header>
+<div class="name" role="img" aria-label="DIANÁDA: Diana и Nada вместе"><span id="d">DIANÁ</span><span id="n">NÁDA</span></div>
+<div class="row"><h1>Диана и Надежда.<br>Еда двух сестёр</h1><p>Пельмени, вареники, блины, голубцы и медовик. Лепим дома, вам остаётся сварить или разогреть.</p><a class="btn" href="https://wa.me/79385108100">Заказать в WhatsApp</a></div>
+<div class="strip"><div class="track" id="t"></div></div>
+<script>
+const D=[['pelmeni','Пельмени, 950 ₽ за кг'],['medovik','Медовик, 800 ₽ за кг'],['golubtsy','Голубцы, 800 ₽ за кг'],['pirozhki','Пирожки, от 75 ₽'],['blini','Блины, от 40 ₽'],['perets','Перцы, 950 ₽ за кг'],['vareniki','Вареники, от 800 ₽'],['syrniki','Сырники, от 450 ₽'],['zapekanka','Запеканка, 350 ₽']];
+t.innerHTML=[0,1].map(k=>D.map(x=>`<a href="https://wa.me/79385108100" ${k?'aria-hidden="true" tabindex="-1"':''}><img src="img/${x[0]}.jpg" alt=""><b>${x[1]}</b></a>`).join('')).join('');
+// Diana и Nada делят слог «NA»: меряем, где он начинается, и сводим слова точно по нему
+const d=document.getElementById('d'),n=document.getElementById('n'),box=document.querySelector('.name');
+let off=0,s=1,m=0,gap=1.1,v=0,tgt=0;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function fit(){const c=document.createElement('canvas').getContext('2d');const fs=document.documentElement.clientWidth*.26;c.font=`${fs}px "Dela Gothic One"`;
+ const full=c.measureText('DIANÁDA').width;m=Math.min(32,Math.max(16,document.documentElement.clientWidth*.022));s=(document.documentElement.clientWidth-2*m)/full;off=c.measureText('DIANÁ').width-c.measureText('NÁ').width;box.style.height=fs*s*1.1+'px'}
+function draw(){const w=document.documentElement.clientWidth*.42*gap;d.style.transform=`translate(${m-w}px,0) scale(${s})`;n.style.transform=`translate(${m+off*s+w}px,0) scale(${s})`}
+let lt=performance.now();function loop(t){let k=Math.min(120,Math.max(1,Math.round((t-lt)/16.7)));lt=t;while(k--){v+=(tgt-gap)*.035;v*=.84;gap+=v}draw();requestAnimationFrame(loop)}
+document.fonts.load('100px "Dela Gothic One"','DIANÁ').then(()=>{fit();if(still){gap=0;draw()}else requestAnimationFrame(loop)});addEventListener('resize',()=>{fit();draw()});
+const kick=()=>{if(!still&&gap<.03)v+=.045};box.addEventListener('pointerenter',kick);box.addEventListener('click',kick);
+// лента шагает ровно на одну карточку, подписи всегда видны целиком
+const tr=document.getElementById('t');let k=0;if(!still)setInterval(()=>{if(tr.matches(':hover')||document.hidden)return;k++;tr.style.transition='transform .9s cubic-bezier(.7,0,.2,1)';tr.style.transform=`translateX(${-k*tr.children[0].getBoundingClientRect().width}px)`;if(k==D.length)setTimeout(()=>{k=0;tr.style.transition='none';tr.style.transform='none'},1000)},3200);addEventListener('resize',()=>{k=0;tr.style.transition='none';tr.style.transform='none'});
+</script></body></html>
